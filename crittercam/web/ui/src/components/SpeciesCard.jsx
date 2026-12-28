@@ -1,0 +1,48 @@
+import Badge from './Badge'
+
+// formatTimestamp converts an ISO string like '2026-03-14T02:17:00' to
+// a readable form like 'Mar 14 · 2:17 AM'. Returns null if no value is given.
+function formatTimestamp(iso) {
+  if (!iso) return null
+  const d = new Date(iso)
+  const date = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+  return `${date} · ${time}`
+}
+
+// SpeciesCard is the Home tab's per-species summary card — it shows the most
+// recent detection image for a species alongside its total visit count.
+// label should be the leaf of the taxonomy string (e.g. 'white-tailed deer'),
+// not the full semicolon-delimited path.
+export default function SpeciesCard({ cropUrl, label, visitCount, capturedAt, onClick, selected = false }) {
+  const timestamp = formatTimestamp(capturedAt)
+
+  return (
+    // bg-base-200 makes the card slightly darker than the page background.
+    // overflow-hidden clips the image to the card's rounded corners.
+    <div
+      className={`bg-base-200 rounded overflow-hidden cursor-pointer ${selected ? 'ring-2 ring-base-content/50' : ''}`}
+      onClick={onClick}
+    >
+      {/* pt-1 exposes a thin sliver of the card background above the image,
+          visually anchoring the image inside the card. */}
+      <div className="pt-1 px-1">
+        {cropUrl
+          ? <img className="w-full aspect-[3/2] object-contain block bg-base-300 hover:opacity-90 transition-opacity duration-100" src={cropUrl} alt={label} />
+          : <div className="w-full aspect-[3/2] bg-base-300" />
+        }
+      </div>
+
+      {/* info section: badges on one row, date on the next */}
+      <div className="px-2 pt-1.5 pb-2">
+        <div className="flex items-center justify-between gap-1">
+          <Badge label={label} variant="species" />
+          <Badge label={`${visitCount} visit${visitCount === 1 ? '' : 's'}`} variant="visits" />
+        </div>
+        <div className="mt-2">
+          <span className="text-xs text-base-content/40">{timestamp ?? ''}</span>
+        </div>
+      </div>
+    </div>
+  )
+}

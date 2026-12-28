@@ -201,18 +201,20 @@ def recent_by_species() -> list[dict]:
 
     Excludes blank frames and human detections. The subquery finds the highest
     detection id per label; the outer query joins back to retrieve the full row.
-    Results are ordered by detection id descending (most recently detected species
-    first).
+    A second subquery counts all active detections per label (same filters) to
+    report the total number of visits for that species. Results are ordered by
+    detection id descending (most recently detected species first).
 
     Returns:
-        list of dicts, each with id, label, confidence, crop_url, captured_at
+        list of dicts, each with id, label, confidence, crop_url, captured_at,
+        visit_count
     """
     conn = get_conn()
 
     rows = conn.execute(
         '''
         SELECT d.id, d.label, d.confidence, d.crop_path,
-               i.captured_at, i.id AS media_id, i.favorite
+               i.captured_at, i.id AS media_id, i.favorite, counts.visit_count
         FROM detections d
         JOIN media i ON i.id = d.media_id
         INNER JOIN (
@@ -224,6 +226,15 @@ def recent_by_species() -> list[dict]:
               AND LOWER(label) NOT LIKE '%human%'
             GROUP BY label
         ) latest ON d.id = latest.max_id
+        INNER JOIN (
+            SELECT label, COUNT(*) AS visit_count
+            FROM detections
+            WHERE is_active = 1
+              AND crop_path IS NOT NULL
+              AND LOWER(label) NOT LIKE '%blank%'
+              AND LOWER(label) NOT LIKE '%human%'
+            GROUP BY label
+        ) counts ON counts.label = d.label
         ORDER BY d.id DESC
         '''
     ).fetchall()
@@ -239,6 +250,7 @@ def recent_by_species() -> list[dict]:
             'captured_at': row['captured_at'],
             'media_id': row['media_id'],
             'favorite': row['favorite'],
+            'visit_count': row['visit_count'],
         }
         for row in rows
     ]

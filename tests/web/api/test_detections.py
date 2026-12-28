@@ -218,6 +218,26 @@ class TestRecentBySpecies:
 
         assert response.json()[0]['label'] == 'vulpes vulpes'
 
+    def test_recent_by_species_visit_count_counts_all_detections(self, client, db):
+        _insert_media(db)
+        _insert_detection(db, det_id=1)
+        _insert_detection(
+            db, det_id=2,
+            crop_path='derived/2026/01/01/det0002.jpg',
+        )
+        _insert_detection(
+            db, det_id=3,
+            label='xyz;animalia;chordata;mammalia;carnivora;felidae;felis;domestic cat',
+            crop_path='derived/2026/01/01/det0003.jpg',
+        )
+
+        response = client.get('/api/detections/recent_by_species')
+
+        data = response.json()
+        by_label = {d['label']: d for d in data}
+        assert by_label['vulpes vulpes']['visit_count'] == 2
+        assert by_label['domestic cat']['visit_count'] == 1
+
 
 # ---------------------------------------------------------------------------
 # PATCH /api/detections/{detection_id}

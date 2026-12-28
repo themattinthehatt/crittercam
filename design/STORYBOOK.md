@@ -73,7 +73,7 @@ These are the smallest building blocks. They carry no crittercam-specific knowle
 
 | Component | Description |
 |---|---|
-| `Badge` | A small colored pill. Used for confidence scores (green/amber/red by threshold) and species labels. Props: `label`, `variant` (confidence \| species \| blank) |
+| `Badge` | A small colored pill. Used for confidence scores (green/amber/red by threshold), species labels, and visit counts. Props: `label`, `variant` (confidence \| species \| blank \| visits) |
 | `StatCard` | A number + label pair for summary statistics. Props: `value`, `label` |
 | `Button` | A standard button. Props: `label`, `onClick`, `variant` (primary \| ghost), `disabled` |
 
@@ -84,6 +84,7 @@ These know about crittercam data structures.
 | Component | Description |
 |---|---|
 | `DetectionCard` | A thumbnail card for a single detection. Shows the crop image, species label, confidence badge, and captured_at timestamp. Props: `cropUrl`, `label`, `confidence`, `capturedAt`, `onClick` |
+| `SpeciesCard` | The Home tab's per-species summary card. Shows the most recent crop image for a species, a species badge, a visit-count badge, and captured_at timestamp. Props: `cropUrl`, `label`, `visitCount`, `capturedAt`, `onClick` |
 | `FilterSidebar` | Species dropdown + date range inputs. Props: `species` (list), `selectedSpecies`, `dateFrom`, `dateTo`, `onChange` |
 | `DetailPanel` | Side-by-side crop + full image with SVG bounding box overlay, plus a metadata table (species, confidence, model version, temperature, captured_at). Props: `detection` object |
 | `ChartPanel` | A titled container that wraps a Recharts chart. Props: `title`, `children` |

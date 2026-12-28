@@ -42,3 +42,10 @@ export const Blank = {
     variant: 'blank',
   },
 }
+
+export const Visits = {
+  args: {
+    label: '12 visits',
+    variant: 'visits',
+  },
+}
