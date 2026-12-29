@@ -7,7 +7,6 @@ import pytest
 
 from crittercam.identifier.base import Embedding
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -90,7 +89,10 @@ class TestMegaDescriptorAdapterInit:
 
     def test_creates_model_with_correct_hub_id(self, mock_timm_torch):
         # Arrange / Act
-        from crittercam.identifier.megadescriptor import MegaDescriptorAdapter, _DEFAULT_MODEL
+        from crittercam.identifier.megadescriptor import (
+            _DEFAULT_MODEL,
+            MegaDescriptorAdapter,
+        )
         MegaDescriptorAdapter()
 
         # Assert

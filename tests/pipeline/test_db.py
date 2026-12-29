@@ -1,6 +1,8 @@
 """Tests for crittercam.pipeline.db."""
 
 
+from typing import ClassVar
+
 import pytest
 
 from crittercam.pipeline.db import (
@@ -211,7 +213,7 @@ class TestFavoriteColumn:
         assert 'favorite' in cols
 
     # minimal valid row — only NOT NULL columns without defaults
-    MEDIA_ROW = {
+    MEDIA_ROW: ClassVar[dict] = {
         'path': '/media/2026/01/01/img001.jpg',
         'filename': 'img001.jpg',
         'ingested_at': '2026-01-01T00:00:00',

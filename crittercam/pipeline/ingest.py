@@ -5,7 +5,7 @@ import logging
 import shutil
 import sqlite3
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from PIL import Image
@@ -104,7 +104,7 @@ def ingest(
 
         thumb_rel = _generate_thumbnail(dest_abs, dest_rel, data_root)
 
-        now = datetime.now(timezone.utc).isoformat(timespec='seconds')
+        now = datetime.now(UTC).isoformat(timespec='seconds')
         rows_images.append({
             'path': dest_rel.as_posix(),
             'filename': path.name,
@@ -243,6 +243,6 @@ def _generate_thumbnail(image_abs: Path, image_rel: Path, data_root: Path) -> Pa
         img.thumbnail((_THUMBNAIL_MAX_SIZE, _THUMBNAIL_MAX_SIZE), Image.LANCZOS)
         img.save(thumb_abs, format='JPEG', quality=85)
         return thumb_abs.relative_to(data_root)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - keep ingestion running past unexpected per-item failures
         logger.warning(f'thumbnail generation failed for {image_abs.name}: {exc}')
         return None

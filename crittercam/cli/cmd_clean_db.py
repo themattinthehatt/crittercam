@@ -4,7 +4,7 @@ import argparse
 import sys
 
 from crittercam.config import CONFIG_PATH, load
-from crittercam.pipeline.clean import find_targets, delete_targets
+from crittercam.pipeline.clean import delete_targets, find_targets
 from crittercam.pipeline.db import connect
 
 

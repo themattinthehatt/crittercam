@@ -1,10 +1,10 @@
 """Configuration loading and saving."""
 
 import tomllib
-import tomli_w
 from dataclasses import dataclass
 from pathlib import Path
 
+import tomli_w
 
 CONFIG_PATH = Path.home() / '.config' / 'crittercam' / 'config.toml'
 

@@ -1,6 +1,7 @@
 """Detections API endpoints — filterable detection list and single-detection detail."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
@@ -404,7 +405,7 @@ def patch_detection(detection_id: int, payload: DetectionPatch) -> dict:
         conn.close()
         raise HTTPException(status_code=422, detail=f'unknown species: {payload.species_leaf}')
 
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     conn.execute(
         '''
         UPDATE detections

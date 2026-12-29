@@ -62,9 +62,11 @@ class TestCmdClassifyGeoValidation:
         config = Config(data_root=tmp_path / 'data')
         args = _args(country='ZZZ')
 
-        with patch('crittercam.cli.cmd_classify.load', return_value=config):
-            with pytest.raises(SystemExit) as exc_info:
-                cmd_classify(args)
+        with (
+            patch('crittercam.cli.cmd_classify.load', return_value=config),
+            pytest.raises(SystemExit) as exc_info,
+        ):
+            cmd_classify(args)
         assert exc_info.value.code == 1
 
     def test_exits_on_invalid_admin1_region(self, tmp_path, monkeypatch):
@@ -73,9 +75,11 @@ class TestCmdClassifyGeoValidation:
         config = Config(data_root=tmp_path / 'data')
         args = _args(country='USA', admin1_region='!!!')
 
-        with patch('crittercam.cli.cmd_classify.load', return_value=config):
-            with pytest.raises(SystemExit) as exc_info:
-                cmd_classify(args)
+        with (
+            patch('crittercam.cli.cmd_classify.load', return_value=config),
+            pytest.raises(SystemExit) as exc_info,
+        ):
+            cmd_classify(args)
         assert exc_info.value.code == 1
 
     def test_valid_country_and_admin1_pass_through(self, mock_classify_stack):

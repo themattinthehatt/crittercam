@@ -1,9 +1,13 @@
 """Tests for crittercam.pipeline.exif."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
-from crittercam.pipeline.exif import ImageMetadata, parse_datetime_from_filename, read_exif
+from crittercam.pipeline.exif import (
+    ImageMetadata,
+    parse_datetime_from_filename,
+    read_exif,
+)
 
 BROWNING_IMAGE = Path(__file__).parent / 'assets' / 'BROWNING.JPG'
 
@@ -115,7 +119,7 @@ class TestParseDatetimeFromFilename:
         result = parse_datetime_from_filename(path)
 
         # Assert
-        assert result == datetime(2026, 1, 15, 12, 0, 0, tzinfo=timezone.utc)
+        assert result == datetime(2026, 1, 15, 12, 0, 0, tzinfo=UTC)
 
     def test_no_match_returns_none(self, tmp_path):
         # Arrange

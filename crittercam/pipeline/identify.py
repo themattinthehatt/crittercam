@@ -61,10 +61,10 @@ def enqueue_pending(
     conditions = [
         'd.is_active = 1',
         'd.crop_path IS NOT NULL',
-        "NOT EXISTS ("
+        ("NOT EXISTS ("
         "  SELECT 1 FROM processing_jobs pj"
         "  WHERE pj.detection_id = d.id AND pj.job_type = 'embedding'"
-        ")",
+        ")"),
     ]
     if species_filter['clause']:
         conditions.append(species_filter['clause'])
@@ -136,10 +136,10 @@ def reidentify_all(
     # delete individuals with no remaining human-assigned detections;
     # scope to species if a filter was given
     ind_conditions = [
-        'id NOT IN ('
+        ('id NOT IN ('
         '  SELECT DISTINCT individual_id FROM detections'
         "  WHERE individual_assigned_by = 'human' AND individual_id IS NOT NULL"
-        ')',
+        ')'),
     ]
     ind_params: dict = {}
     if species_filter['clause']:
@@ -224,10 +224,10 @@ def reset_assignments(
     # delete orphaned individuals so the gallery is clean for re-matching;
     # scope to species when a filter is given
     ind_conditions = [
-        'id NOT IN ('
+        ('id NOT IN ('
         '  SELECT DISTINCT individual_id FROM detections'
         "  WHERE individual_assigned_by = 'human' AND individual_id IS NOT NULL"
-        ')',
+        ')'),
     ]
     ind_params: dict = {}
     if species_filter['clause']:
@@ -480,7 +480,7 @@ def identify_pending(
 
         try:
             embedding = identifier.embed(crop_abs)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - keep the batch running past unexpected per-item failures
             msg = str(exc)
             logger.error(f'embedding failed on {filename}: {msg}')
             mark_job(conn, job_id, 'error', completed_at=now(), error_msg=msg)

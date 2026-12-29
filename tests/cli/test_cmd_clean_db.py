@@ -55,9 +55,11 @@ class TestCmdCleanDbConfig:
     def test_exits_when_no_config(self, tmp_path, monkeypatch):
         # Arrange
         monkeypatch.setattr('crittercam.cli.cmd_clean_db.CONFIG_PATH', tmp_path / 'missing.toml')
-        with patch('crittercam.cli.cmd_clean_db.load', side_effect=FileNotFoundError):
-            with pytest.raises(SystemExit) as exc_info:
-                cmd_clean_db(_args())
+        with (
+            patch('crittercam.cli.cmd_clean_db.load', side_effect=FileNotFoundError),
+            pytest.raises(SystemExit) as exc_info,
+        ):
+            cmd_clean_db(_args())
         assert exc_info.value.code == 1
 
 

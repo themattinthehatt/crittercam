@@ -1,8 +1,9 @@
 """MegaDescriptor identifier adapter (BVRA/MegaDescriptor-L-384)."""
 
 import logging
-import numpy as np
 from pathlib import Path
+
+import numpy as np
 
 from crittercam.identifier.base import Embedding
 
@@ -64,8 +65,8 @@ class MegaDescriptorAdapter:
         Raises:
             RuntimeError: if the image cannot be opened or the model fails
         """
-        import torch
         import PIL.Image
+        import torch
 
         pil_img = PIL.Image.open(image_path).convert('RGB')
         tensor = self._transforms(pil_img).unsqueeze(0).to(self._device)

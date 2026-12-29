@@ -5,7 +5,7 @@ import sqlite3
 from fastapi import HTTPException
 
 import crittercam.config as config_module
-import crittercam.pipeline.db as db
+from crittercam.pipeline import db
 
 
 def get_conn() -> sqlite3.Connection:

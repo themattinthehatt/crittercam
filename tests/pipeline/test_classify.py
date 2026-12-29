@@ -8,7 +8,6 @@ from crittercam.classifier.base import Detection
 from crittercam.pipeline.classify import _generate_crop, classify_pending
 from crittercam.pipeline.db import reset_all, reset_errors
 
-
 # ---------------------------------------------------------------------------
 # Mock classifiers
 # ---------------------------------------------------------------------------

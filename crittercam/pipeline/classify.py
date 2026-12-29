@@ -96,7 +96,7 @@ def classify_pending(
                 detection=detections[0] if detections else None,
                 crop_padding=crop_padding,
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - keep the batch running past unexpected per-item failures
             msg = str(exc)
             logger.error(f'classify failed on {filename}: {msg}')
             mark_job(conn, job_id, 'error', completed_at=now(), error_msg=msg)

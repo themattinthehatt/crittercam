@@ -5,7 +5,6 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-
 _MOCK_PIL_IMAGE = MagicMock(name='pil_image')
 
 
