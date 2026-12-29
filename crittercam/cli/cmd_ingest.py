@@ -79,6 +79,9 @@ def cmd_ingest(args: argparse.Namespace) -> None:
     for filename, reason in summary.errors.items():
         print(f'  error — {filename}: {reason}')
 
+    if summary.ingested:
+        print('next: crittercam classify')
+
 
 def _resolve_deployment(
     conn: sqlite3.Connection,

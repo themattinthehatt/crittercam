@@ -133,3 +133,27 @@ class TestCmdClassifyResetFlags:
             cmd_classify(_args(reclassify_all=True, retry_errors=True))
         mock_all.assert_called_once()
         mock_err.assert_not_called()
+
+
+class TestCmdClassifyNextStep:
+    """Test the 'next step' hint printed after classification."""
+
+    def test_prints_next_step_when_images_classified(self, mock_classify_stack, capsys):
+        with patch(
+            'crittercam.pipeline.classify.classify_pending',
+            return_value=ClassifySummary(classified=5),
+        ):
+            cmd_classify(_args())
+
+        out = capsys.readouterr().out
+        assert 'next: crittercam clean-db --labels human blank' in out
+
+    def test_omits_next_step_when_nothing_classified(self, mock_classify_stack, capsys):
+        with patch(
+            'crittercam.pipeline.classify.classify_pending',
+            return_value=ClassifySummary(classified=0),
+        ):
+            cmd_classify(_args())
+
+        out = capsys.readouterr().out
+        assert 'next:' not in out
