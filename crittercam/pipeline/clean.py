@@ -167,14 +167,12 @@ def delete_targets(
         return False
 
     for det in all_detections:
-        if det['crop_path']:
-            if _delete(data_root / det['crop_path']):
-                summary.crops_deleted += 1
+        if det['crop_path'] and _delete(data_root / det['crop_path']):
+            summary.crops_deleted += 1
 
     for target in targets:
-        if target.thumb_path:
-            if _delete(data_root / target.thumb_path):
-                summary.thumbnails_deleted += 1
+        if target.thumb_path and _delete(data_root / target.thumb_path):
+            summary.thumbnails_deleted += 1
         if _delete(data_root / target.image_path):
             summary.raw_images_deleted += 1
 

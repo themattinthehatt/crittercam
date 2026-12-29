@@ -41,6 +41,7 @@ def cmd_build_ui(args: argparse.Namespace) -> None:
     result = subprocess.run(
         ['npm', 'run', 'build'],
         cwd=_UI_DIR,
+        check=False,
     )
     if result.returncode != 0:
         print('Error: npm run build failed.')

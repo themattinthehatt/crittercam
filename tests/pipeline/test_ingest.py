@@ -15,7 +15,6 @@ from crittercam.pipeline.ingest import (
     ingest,
 )
 
-
 _DUMMY_METADATA = ImageMetadata(
     captured_at=datetime(2026, 3, 15, 9, 0, 0),
     width=64,

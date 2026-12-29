@@ -48,10 +48,14 @@ class TestCmdNameIndividual:
         assert args[2] == 'fluffy'
 
     def test_exits_on_value_error(self, mock_stack):
-        with patch('crittercam.pipeline.identify.name_individual',
-                   side_effect=ValueError('individual id not found: 99')):
-            with pytest.raises(SystemExit) as exc_info:
-                cmd_name_individual(_args(99, 'fluffy'))
+        with (
+            patch(
+                'crittercam.pipeline.identify.name_individual',
+                side_effect=ValueError('individual id not found: 99'),
+            ),
+            pytest.raises(SystemExit) as exc_info,
+        ):
+            cmd_name_individual(_args(99, 'fluffy'))
         assert exc_info.value.code == 1
 
     def test_connection_closed_on_success(self, mock_stack):
@@ -61,7 +65,6 @@ class TestCmdNameIndividual:
 
     def test_connection_closed_on_error(self, mock_stack):
         with patch('crittercam.pipeline.identify.name_individual',
-                   side_effect=ValueError('not found: 99')):
-            with pytest.raises(SystemExit):
-                cmd_name_individual(_args(99, 'fluffy'))
+                   side_effect=ValueError('not found: 99')), pytest.raises(SystemExit):
+            cmd_name_individual(_args(99, 'fluffy'))
         mock_stack['conn'].close.assert_called_once()

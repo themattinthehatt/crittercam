@@ -4,8 +4,8 @@ from unittest.mock import patch
 
 import pytest
 
-from crittercam.config import load
 from crittercam.cli.cmd_setup import cmd_setup
+from crittercam.config import load
 
 
 class TestCmdSetup:
@@ -92,9 +92,11 @@ class TestCmdSetup:
             cmd_setup()
 
         # Act — run setup again, decline overwrite
-        with patch('builtins.input', return_value='n'):
-            with pytest.raises(SystemExit) as exc_info:
-                cmd_setup()
+        with (
+            patch('builtins.input', return_value='n'),
+            pytest.raises(SystemExit) as exc_info,
+        ):
+            cmd_setup()
 
         # Assert — exited cleanly without overwriting
         assert exc_info.value.code == 0
@@ -124,7 +126,9 @@ class TestCmdSetup:
         monkeypatch.setattr('crittercam.config.CONFIG_PATH', config_path)
 
         # Act / Assert — empty data root triggers sys.exit(1) before country prompt
-        with patch('builtins.input', return_value=''):
-            with pytest.raises(SystemExit) as exc_info:
-                cmd_setup()
+        with (
+            patch('builtins.input', return_value=''),
+            pytest.raises(SystemExit) as exc_info,
+        ):
+            cmd_setup()
         assert exc_info.value.code == 1

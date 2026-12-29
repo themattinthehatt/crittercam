@@ -1,0 +1,422 @@
+<title>DaisyUI Color Tokens — crittercam</title>
+<style>
+  :root {
+    --bg: #f7f6f3;
+    --bg-card: #ffffff;
+    --border: #e3e1db;
+    --text: #1c1e22;
+    --text-dim: #6b6f76;
+    --rule: #5b6b8c;
+    --mono-bg: #eeede8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15171c;
+      --bg-card: #1c1f26;
+      --border: #2a2d35;
+      --text: #e7e8ea;
+      --text-dim: #8a8f99;
+      --rule: #8fa3cc;
+      --mono-bg: #23262e;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f7f6f3;
+    --bg-card: #ffffff;
+    --border: #e3e1db;
+    --text: #1c1e22;
+    --text-dim: #6b6f76;
+    --rule: #5b6b8c;
+    --mono-bg: #eeede8;
+  }
+  :root[data-theme="dark"] {
+    --bg: #15171c;
+    --bg-card: #1c1f26;
+    --border: #2a2d35;
+    --text: #e7e8ea;
+    --text-dim: #8a8f99;
+    --rule: #8fa3cc;
+    --mono-bg: #23262e;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  }
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+  header {
+    margin-bottom: 2.25rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  h1 {
+    margin: 0 0 0.35rem;
+    font-size: 1.5rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  header p {
+    margin: 0;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    max-width: 62ch;
+  }
+  header code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: var(--mono-bg);
+    padding: 0.1em 0.4em;
+    border-radius: 4px;
+    font-size: 0.85em;
+  }
+
+  .theme-section + .theme-section { margin-top: 2.75rem; }
+  .theme-label {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+  .theme-label h2 {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--rule);
+  }
+  .theme-label span {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 0.9rem;
+  }
+
+  .card {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-card);
+    overflow: hidden;
+  }
+  .swatch {
+    height: 64px;
+  }
+  .card-body {
+    padding: 0.7rem 0.8rem 0.8rem;
+  }
+  .token-name {
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .token-class {
+    display: block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    margin-top: 0.1rem;
+  }
+  .oklch {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    margin-top: 0.45rem;
+    word-break: break-all;
+  }
+  .pill-row {
+    margin-top: 0.55rem;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 500;
+  }
+  .in-use {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: rgba(0,0,0,0.55);
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+  }
+
+  .notes {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+  .notes h2 {
+    font-size: 0.78rem;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--rule);
+    margin: 0 0 0.75rem;
+  }
+  .notes ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+  .notes li { margin-bottom: 0.5rem; }
+  .notes li:last-child { margin-bottom: 0; }
+  .notes b { font-weight: 650; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>DaisyUI color tokens — crittercam</h1>
+    <p>
+      Pulled directly from <code>node_modules/daisyui/theme/dim.css</code> and
+      <code>light.css</code>. <code>dim</code> is the app's default theme; <code>light</code> is the
+      alternate. Each pill shows the token's <code>*-content</code> text color paired with its
+      background, same as a real <code>badge-*</code> class.
+    </p>
+  </header>
+
+  <section class="theme-section">
+    <div class="theme-label">
+      <h2>dim</h2>
+      <span>default theme</span>
+    </div>
+    <div class="grid">
+
+      <div class="card">
+        <div class="in-use">species badge</div>
+        <div class="swatch" style="background: oklch(86.133% 0.141 139.549);"></div>
+        <div class="card-body">
+          <div class="token-name">primary</div>
+          <span class="token-class">badge-primary</span>
+          <div class="oklch">oklch(86.1% 0.141 139.5)</div>
+          <div class="pill-row">
+            <span class="pill" style="background: oklch(86.133% 0.141 139.549); color: oklch(17.226% 0.028 139.549);">white-tailed deer</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="swatch" style="background: oklch(73.375% 0.165 35.353);"></div>
+        <div class="card-body">
+          <div class="token-name">secondary</div>
+          <span class="token-class">badge-secondary</span>
+          <div class="oklch">oklch(73.4% 0.165 35.4)</div>
+          <div class="pill-row">
+            <span class="pill" style="background: oklch(73.375% 0.165 35.353); color: oklch(14.675% 0.033 35.353);">12 visits</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="in-use">visits badge</div>
+        <div class="swatch" style="background: oklch(74.229% 0.133 311.379);"></div>
+        <div class="card-body">
+          <div class="token-name">accent</div>
+          <span class="token-class">badge-accent</span>
+          <div class="oklch">oklch(74.2% 0.133 311.4)</div>
+          <div class="pill-row">
+            <span class="pill" style="background: oklch(74.229% 0.133 311.379); color: oklch(14.845% 0.026 311.379);">12 visits</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="swatch" style="background: oklch(86.078% 0.142 206.182);"></div>
+        <div class="card-body">
+          <div class="token-name">info</div>
+          <span class="token-class">badge-info</span>
+          <div class="oklch">oklch(86.1% 0.142 206.2)</div>
+          <div class="pill-row">
+            <span class="pill" style="background: oklch(86.078% 0.142 206.182); color: oklch(17.215% 0.028 206.182);">12 visits</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="swatch" style="background: oklch(86.171% 0.142 166.534);"></div>
+        <div class="card-body">
+          <div class="token-name">success</div>
+          <span class="token-class">badge-success</span>
+          <div class="oklch">oklch(86.2% 0.142 166.5)</div>
+          <div class="pill-row">
+            <span class="pill" style="background: oklch(86.171% 0.142 166.534); color: oklch(17.234% 0.028 166.534);">12 visits</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="swatch" style="background: oklch(86.163% 0.142 94.818);"></div>
+        <div class="card-body">
+          <div class="token-name">warning</div>
+          <span class="token-class">badge-warning</span>
+          <div class="oklch">oklch(86.2% 0.142 94.8)</div>
+          <div class="pill-row">
+            <span class="pill" style="background: oklch(86.163% 0.142 94.818); color: oklch(17.232% 0.028 94.818);">12 visits</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="swatch" style="background: oklch(82.418% 0.099 33.756);"></div>
+        <div class="card-body">
+          <div class="token-name">error</div>
+          <span class="token-class">badge-error</span>
+          <div class="oklch">oklch(82.4% 0.099 33.8)</div>
+          <div class="pill-row">
+            <span class="pill" style="background: oklch(82.418% 0.099 33.756); color: oklch(16.483% 0.019 33.756);">12 visits</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="swatch" style="background: oklch(24.731% 0.02 264.094);"></div>
+        <div class="card-body">
+          <div class="token-name">neutral</div>
+          <span class="token-class">badge-neutral</span>
+          <div class="oklch">oklch(24.7% 0.02 264.1)</div>
+          <div class="pill-row">
+            <span class="pill" style="background: oklch(24.731% 0.02 264.094); color: oklch(82.901% 0.031 222.959);">12 visits</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="theme-section">
+    <div class="theme-label">
+      <h2>light</h2>
+      <span>alternate theme</span>
+    </div>
+    <div class="grid">
+
+      <div class="card">
+        <div class="in-use">species badge</div>
+        <div class="swatch" style="background: oklch(45% 0.24 277.023);"></div>
+        <div class="card-body">
+          <div class="token-name">primary</div>
+          <span class="token-class">badge-primary</span>
+          <div class="oklch">oklch(45% 0.24 277)</div>
+          <div class="pill-row">
+            <span class="pill" style="background: oklch(45% 0.24 277.023); color: oklch(93% 0.034 272.788);">white-tailed deer</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="swatch" style="background: oklch(65% 0.241 354.308);"></div>
+        <div class="card-body">
+          <div class="token-name">secondary</div>
+          <span class="token-class">badge-secondary</span>
+          <div class="oklch">oklch(65% 0.241 354.3)</div>
+          <div class="pill-row">
+            <span class="pill" style="background: oklch(65% 0.241 354.308); color: oklch(94% 0.028 342.258);">12 visits</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="in-use">visits badge</div>
+        <div class="swatch" style="background: oklch(77% 0.152 181.912);"></div>
+        <div class="card-body">
+          <div class="token-name">accent</div>
+          <span class="token-class">badge-accent</span>
+          <div class="oklch">oklch(77% 0.152 181.9)</div>
+          <div class="pill-row">
+            <span class="pill" style="background: oklch(77% 0.152 181.912); color: oklch(38% 0.063 188.416);">12 visits</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="swatch" style="background: oklch(74% 0.16 232.661);"></div>
+        <div class="card-body">
+          <div class="token-name">info</div>
+          <span class="token-class">badge-info</span>
+          <div class="oklch">oklch(74% 0.16 232.7)</div>
+          <div class="pill-row">
+            <span class="pill" style="background: oklch(74% 0.16 232.661); color: oklch(29% 0.066 243.157);">12 visits</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="swatch" style="background: oklch(76% 0.177 163.223);"></div>
+        <div class="card-body">
+          <div class="token-name">success</div>
+          <span class="token-class">badge-success</span>
+          <div class="oklch">oklch(76% 0.177 163.2)</div>
+          <div class="pill-row">
+            <span class="pill" style="background: oklch(76% 0.177 163.223); color: oklch(37% 0.077 168.94);">12 visits</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="swatch" style="background: oklch(82% 0.189 84.429);"></div>
+        <div class="card-body">
+          <div class="token-name">warning</div>
+          <span class="token-class">badge-warning</span>
+          <div class="oklch">oklch(82% 0.189 84.4)</div>
+          <div class="pill-row">
+            <span class="pill" style="background: oklch(82% 0.189 84.429); color: oklch(41% 0.112 45.904);">12 visits</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="swatch" style="background: oklch(71% 0.194 13.428);"></div>
+        <div class="card-body">
+          <div class="token-name">error</div>
+          <span class="token-class">badge-error</span>
+          <div class="oklch">oklch(71% 0.194 13.4)</div>
+          <div class="pill-row">
+            <span class="pill" style="background: oklch(71% 0.194 13.428); color: oklch(27% 0.105 12.094);">12 visits</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="swatch" style="background: oklch(14% 0.005 285.823);"></div>
+        <div class="card-body">
+          <div class="token-name">neutral</div>
+          <span class="token-class">badge-neutral</span>
+          <div class="oklch">oklch(14% 0.005 285.8)</div>
+          <div class="pill-row">
+            <span class="pill" style="background: oklch(14% 0.005 285.823); color: oklch(92% 0.004 286.32);">12 visits</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="notes">
+    <h2>Picking from what's left</h2>
+    <ul>
+      <li><b>info</b> is the cleanest open option — a distinct cyan/blue in both themes, with no semantic meaning elsewhere in the app yet.</li>
+      <li><b>secondary</b> is also unclaimed, but reads very differently per theme: burnt orange/brown in <code>dim</code>, hot pink in <code>light</code> — worth a look if you want something warmer than accent.</li>
+      <li><b>success</b> and <b>warning</b> already carry meaning elsewhere (confidence tiers on the Browse tab) — reusing them for visit counts would blur that signal.</li>
+      <li><b>error</b> reads as "something's wrong" and <b>neutral</b> reads as "inactive/disabled" — both fight against a plain count badge.</li>
+    </ul>
+  </div>
+</div>

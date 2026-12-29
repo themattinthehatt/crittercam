@@ -6,7 +6,6 @@ import pytest
 
 from crittercam.pipeline.clean import delete_targets, find_targets
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------

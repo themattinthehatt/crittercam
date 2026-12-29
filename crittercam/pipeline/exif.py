@@ -69,7 +69,7 @@ def read_exif(image_path: Path) -> ImageMetadata:
     try:
         with Image.open(image_path) as img:
             raw = img._getexif() or {}
-    except Exception:
+    except Exception:  # noqa: BLE001 - malformed EXIF must not abort ingestion
         logger.warning(f'could not read EXIF from {image_path}')
         return ImageMetadata(
             captured_at=None,
@@ -125,7 +125,7 @@ def _parse_temperature(user_comment: bytes | str | None) -> float | None:
     if isinstance(user_comment, bytes):
         try:
             text = user_comment.decode('latin-1')
-        except Exception:
+        except Exception:  # noqa: BLE001 - malformed UserComment must not abort ingestion
             return None
     else:
         text = user_comment

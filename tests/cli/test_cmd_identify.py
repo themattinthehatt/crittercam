@@ -196,9 +196,11 @@ class TestCmdIdentifyEnqueueAndRun:
 
     def test_connection_closed_on_error(self, mock_identify_stack):
         # Arrange — identify_pending raises unexpectedly
-        with patch('crittercam.pipeline.identify.identify_pending', side_effect=RuntimeError('boom')):
-            with pytest.raises(RuntimeError):
-                cmd_identify(_args())
+        with (
+            patch('crittercam.pipeline.identify.identify_pending', side_effect=RuntimeError('boom')),
+            pytest.raises(RuntimeError),
+        ):
+            cmd_identify(_args())
 
         # Assert — conn.close() still called via finally
         mock_identify_stack['conn'].close.assert_called_once()

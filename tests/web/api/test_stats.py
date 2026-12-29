@@ -4,17 +4,14 @@ from datetime import date, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
+# ---------------------------------------------------------------------------
+# fixtures
+# ---------------------------------------------------------------------------
+import pytest
 from fastapi.testclient import TestClient
 
 from crittercam.pipeline.db import connect
 from crittercam.web.server import app
-
-
-# ---------------------------------------------------------------------------
-# fixtures
-# ---------------------------------------------------------------------------
-
-import pytest
 
 
 @pytest.fixture

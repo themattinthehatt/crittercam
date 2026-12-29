@@ -24,9 +24,11 @@ class TestCmdServe:
     def test_exits_when_no_config(self, tmp_path, monkeypatch):
         # Arrange — config does not exist; load() raises FileNotFoundError
         monkeypatch.setattr('crittercam.cli.cmd_serve.CONFIG_PATH', tmp_path / 'missing.toml')
-        with patch('crittercam.cli.cmd_serve.load', side_effect=FileNotFoundError):
-            with pytest.raises(SystemExit) as exc_info:
-                cmd_serve(_serve_args())
+        with (
+            patch('crittercam.cli.cmd_serve.load', side_effect=FileNotFoundError),
+            pytest.raises(SystemExit) as exc_info,
+        ):
+            cmd_serve(_serve_args())
         assert exc_info.value.code == 1
 
     def test_opens_browser_and_starts_uvicorn(self, tmp_path, monkeypatch):

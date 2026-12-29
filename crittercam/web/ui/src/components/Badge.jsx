@@ -9,6 +9,8 @@ export default function Badge({ label, variant, confidence }) {
     className += ' badge-primary capitalize'
   } else if (variant === 'blank') {
     className += ' badge-neutral'
+  } else if (variant === 'visits') {
+    className += ' badge-accent'
   }
 
   return <span className={className}>{label}</span>

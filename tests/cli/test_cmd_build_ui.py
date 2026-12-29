@@ -38,6 +38,7 @@ class TestCmdBuildUi:
         mock_run.assert_called_once_with(
             ['npm', 'run', 'build'],
             cwd=ui_dir,
+            check=False,
         )
 
     def test_exits_on_npm_failure(self, tmp_path, monkeypatch):
@@ -49,7 +50,9 @@ class TestCmdBuildUi:
         mock_result = MagicMock()
         mock_result.returncode = 1
 
-        with patch('subprocess.run', return_value=mock_result):
-            with pytest.raises(SystemExit) as exc_info:
-                cmd_build_ui(self._args())
+        with (
+            patch('subprocess.run', return_value=mock_result),
+            pytest.raises(SystemExit) as exc_info,
+        ):
+            cmd_build_ui(self._args())
         assert exc_info.value.code == 1

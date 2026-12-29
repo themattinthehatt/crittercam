@@ -57,10 +57,14 @@ class TestCmdMergeIndividuals:
         assert args[1] == [2, 5, 8]
 
     def test_exits_on_value_error(self, mock_merge_stack):
-        with patch('crittercam.pipeline.identify.merge_individuals',
-                   side_effect=ValueError('individual id(s) not found: [99]')):
-            with pytest.raises(SystemExit) as exc_info:
-                cmd_merge_individuals(_args([1, 99]))
+        with (
+            patch(
+                'crittercam.pipeline.identify.merge_individuals',
+                side_effect=ValueError('individual id(s) not found: [99]'),
+            ),
+            pytest.raises(SystemExit) as exc_info,
+        ):
+            cmd_merge_individuals(_args([1, 99]))
         assert exc_info.value.code == 1
 
     def test_connection_closed_on_success(self, mock_merge_stack):
@@ -69,8 +73,12 @@ class TestCmdMergeIndividuals:
         mock_merge_stack['conn'].close.assert_called_once()
 
     def test_connection_closed_on_error(self, mock_merge_stack):
-        with patch('crittercam.pipeline.identify.merge_individuals',
-                   side_effect=ValueError('not found: [99]')):
-            with pytest.raises(SystemExit):
-                cmd_merge_individuals(_args([1, 99]))
+        with (
+            patch(
+                'crittercam.pipeline.identify.merge_individuals',
+                side_effect=ValueError('not found: [99]'),
+            ),
+            pytest.raises(SystemExit),
+        ):
+            cmd_merge_individuals(_args([1, 99]))
         mock_merge_stack['conn'].close.assert_called_once()

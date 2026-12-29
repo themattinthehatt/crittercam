@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
-import { toggleFavorite, toggleFavoriteInList, deleteMedia, patchDetection } from '../api.js'
-import DetectionCard from './DetectionCard'
+import { toggleFavorite, deleteMedia, patchDetection } from '../api.js'
+import SpeciesCard from './SpeciesCard'
 import DetectionModal from './DetectionModal'
 
 export default function RecentBySpecies() {
@@ -68,16 +68,14 @@ export default function RecentBySpecies() {
       </h2>
       <div className="grid grid-cols-4 gap-3">
         {detections.map(det => (
-          <DetectionCard
+          <SpeciesCard
             key={det.id}
             cropUrl={det.crop_url}
             label={det.label}
-            confidence={det.confidence}
+            visitCount={det.visit_count}
             capturedAt={det.captured_at}
             selected={selectedId === det.id}
             onClick={() => setSelectedId(det.id)}
-            isFavorite={det.favorite === 1}
-            onFavorite={() => toggleFavoriteInList(det, setDetections)}
           />
         ))}
       </div>
