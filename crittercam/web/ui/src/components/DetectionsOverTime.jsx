@@ -34,22 +34,22 @@ export default function DetectionsOverTime({ deploymentId = '', dateFrom = '', d
     return <p className="text-sm text-base-content/60">no species with at least 50 detections in the past year</p>
   }
 
-  // log(0) is undefined — replace zeros with null so those weeks render as gaps
+  // log(0) is undefined — replace zeros with null so those months render as gaps
   // rather than breaking the scale entirely
   const data = result.data.map(row => {
-    const out = { week: row.week }
+    const out = { month: row.month }
     for (const sp of result.species) out[sp] = row[sp] === 0 ? null : row[sp]
     return out
   })
 
   return (
-    <ChartPanel title="detections per week — past year">
+    <ChartPanel title="detections per month — past year">
       {/* ResponsiveContainer makes the chart fill its parent's width.
           The 100% width + fixed height is the standard Recharts pattern. */}
       <ResponsiveContainer width="100%" height={400}>
         <LineChart data={data} margin={{ top: 8, right: 24, bottom: 8, left: 0 }}>
           <XAxis
-            dataKey="week"
+            dataKey="month"
             tick={{ fontSize: 11, fill: 'currentColor' }}
             interval="preserveStartEnd"
           />
