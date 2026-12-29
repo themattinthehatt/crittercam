@@ -108,3 +108,6 @@ def cmd_classify(args: argparse.Namespace) -> None:
     print(f'Done: {summary.classified} classified, {len(summary.errors)} errors.')
     for filename, reason in summary.errors.items():
         print(f'  error — {filename}: {reason}')
+
+    if summary.classified:
+        print('next: crittercam clean-db --labels human blank')

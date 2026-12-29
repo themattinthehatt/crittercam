@@ -209,6 +209,22 @@ class TestCmdCleanDbSummary:
         # Assert
         assert 'Warning' not in capsys.readouterr().out
 
+    def test_prints_next_step(self, mock_stack, capsys):
+        # Arrange
+        mock_stack['find'].return_value = [_target()]
+        mock_stack['delete'].return_value = CleanSummary(
+            detections=1, media=1,
+            raw_images_deleted=1, thumbnails_deleted=1, crops_deleted=1,
+        )
+
+        # Act
+        with patch('builtins.input', return_value='y'):
+            cmd_clean_db(_args())
+
+        # Assert
+        out = capsys.readouterr().out
+        assert 'next: crittercam identify --species "domestic cat"' in out
+
     def test_labels_are_lowercased(self, mock_stack):
         # Arrange
         mock_stack['find'].return_value = []

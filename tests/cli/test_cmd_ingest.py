@@ -79,6 +79,38 @@ class TestCmdIngest:
         assert '3 ingested' in out
         assert '1 skipped' in out
 
+    def test_prints_next_step_when_images_ingested(self, tmp_path, capsys):
+        # Arrange
+        source = tmp_path / 'source'
+        source.mkdir()
+        args = _args(source=source, data_root=tmp_path / 'data', deployment_id=1)
+
+        mock_summary = IngestSummary(ingested=3, skipped=0)
+        with patch('crittercam.cli.cmd_ingest.connect') as mock_connect, \
+                patch('crittercam.cli.cmd_ingest.ingest', return_value=mock_summary), \
+                patch('crittercam.cli.cmd_ingest._resolve_deployment', return_value=1):
+            mock_connect.return_value = _mock_conn({'id': 1})
+            cmd_ingest(args)
+
+        out = capsys.readouterr().out
+        assert 'next: crittercam classify' in out
+
+    def test_omits_next_step_when_nothing_ingested(self, tmp_path, capsys):
+        # Arrange
+        source = tmp_path / 'source'
+        source.mkdir()
+        args = _args(source=source, data_root=tmp_path / 'data', deployment_id=1)
+
+        mock_summary = IngestSummary(ingested=0, skipped=2)
+        with patch('crittercam.cli.cmd_ingest.connect') as mock_connect, \
+                patch('crittercam.cli.cmd_ingest.ingest', return_value=mock_summary), \
+                patch('crittercam.cli.cmd_ingest._resolve_deployment', return_value=1):
+            mock_connect.return_value = _mock_conn({'id': 1})
+            cmd_ingest(args)
+
+        out = capsys.readouterr().out
+        assert 'next:' not in out
+
     def test_prints_errors(self, tmp_path, capsys):
         # Arrange
         source = tmp_path / 'source'

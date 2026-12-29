@@ -92,3 +92,5 @@ def cmd_clean_db(args: argparse.Namespace) -> None:
     )
     if summary.files_missing:
         print(f'  Warning: {summary.files_missing} expected file(s) not found on disk.')
+
+    print('next: crittercam identify --species "domestic cat"')
