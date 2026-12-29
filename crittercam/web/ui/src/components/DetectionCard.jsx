@@ -53,7 +53,7 @@ export default function DetectionCard({ cropUrl, label, confidence, capturedAt, 
 
       {/* info section: badges on one row, date on the next */}
       <div className="px-2 pt-1.5 pb-2">
-        <div className="flex items-center justify-between gap-1">
+        <div className="flex items-start justify-between gap-1">
           <Badge label={label} variant={isBlank ? 'blank' : 'species'} />
           {!isBlank && confidence != null && (
             <Badge

@@ -35,7 +35,7 @@ export default function SpeciesCard({ cropUrl, label, visitCount, capturedAt, on
 
       {/* info section: badges on one row, date on the next */}
       <div className="px-2 pt-1.5 pb-2">
-        <div className="flex items-center justify-between gap-1">
+        <div className="flex items-start justify-between gap-1">
           <Badge label={label} variant="species" />
           <Badge label={`${visitCount} visit${visitCount === 1 ? '' : 's'}`} variant="visits" />
         </div>
