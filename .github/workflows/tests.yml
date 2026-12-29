@@ -32,7 +32,9 @@ jobs:
           pytest
 
   test-frontend:
-    runs-on: ubuntu-latest
+    # pinned below ubuntu-latest: Playwright doesn't yet support the
+    # ubuntu-latest runner's current OS version for `--with-deps` installs
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Check out code
