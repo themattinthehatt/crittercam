@@ -187,16 +187,28 @@ class TestDetectionsOverTime:
 
         assert body['species'] == []
 
-    def test_data_rows_have_week_key(self, client, db):
+    def test_data_rows_have_month_key(self, client, db):
         _seed(db, FOX, THRESHOLD)
 
         body = client.get('/api/stats/detections_over_time?date_from=2020-01-01').json()
 
         assert len(body['data']) > 0
         for row in body['data']:
-            assert 'week' in row
-            # strftime('%Y-%W', ...) produces 'YYYY-WW', always 7 characters
-            assert len(row['week']) == 7
+            assert 'month' in row
+            # 'YYYY-MM' is always 7 characters
+            assert len(row['month']) == 7
+
+    def test_weeks_in_the_same_month_are_merged(self, client, db):
+        """Two detections in different weeks of the same month share one data row."""
+        half = THRESHOLD // 2
+        _seed(db, FOX, half, captured_at='2025-06-02T10:00:00')  # week 1 of June
+        _seed(db, FOX, half, base=half, captured_at='2025-06-23T10:00:00')  # week 4 of June
+
+        body = client.get('/api/stats/detections_over_time?date_from=2020-01-01').json()
+
+        june_rows = [row for row in body['data'] if row['month'] == '2025-06']
+        assert len(june_rows) == 1
+        assert june_rows[0]['vulpes vulpes'] == 2 * half
 
     def test_default_window_excludes_old_detections(self, client, db):
         """Without date_from, detections older than ~1 year are excluded."""
@@ -270,34 +282,35 @@ class TestDetectionsOverTime:
 class TestActivityByHour:
     """Test the activity_by_hour endpoint."""
 
-    def test_returns_empty_species_and_24_hour_rows_when_no_detections(self, client, db):
-        # activity_by_hour always returns 24 rows (one per hour); unlike
+    def test_returns_empty_species_and_8_block_rows_when_no_detections(self, client, db):
+        # activity_by_hour always returns 8 rows (one per 3-hour block); unlike
         # detections_over_time it does not short-circuit to an empty list.
         response = client.get('/api/stats/activity_by_hour')
 
         assert response.status_code == 200
         body = response.json()
         assert body['species'] == []
-        assert len(body['data']) == 24
+        assert len(body['data']) == 8
         assert all(list(row.keys()) == ['hour'] for row in body['data'])
 
-    def test_returns_24_hour_rows(self, client, db):
+    def test_returns_8_block_rows(self, client, db):
         _seed(db, FOX, THRESHOLD)
 
         body = client.get('/api/stats/activity_by_hour?date_from=2020-01-01').json()
 
-        assert len(body['data']) == 24
+        assert len(body['data']) == 8
 
-    def test_hour_labels_run_from_0000_to_2300(self, client, db):
+    def test_block_labels_run_from_12_03_to_21_24(self, client, db):
         _seed(db, FOX, THRESHOLD)
 
         body = client.get('/api/stats/activity_by_hour?date_from=2020-01-01').json()
 
-        assert body['data'][0]['hour'] == '00:00'
-        assert body['data'][23]['hour'] == '23:00'
+        assert [row['hour'] for row in body['data']] == [
+            '12-03', '03-06', '06-09', '09-12', '12-15', '15-18', '18-21', '21-24',
+        ]
 
     def test_probabilities_sum_to_one(self, client, db):
-        """Each species' probabilities across all 24 hours must sum to 1.0."""
+        """Each species' probabilities across all 8 blocks must sum to 1.0."""
         _seed(db, FOX, THRESHOLD)
 
         body = client.get('/api/stats/activity_by_hour?date_from=2020-01-01').json()
@@ -306,15 +319,27 @@ class TestActivityByHour:
         assert abs(total - 1.0) < 1e-6
 
     def test_hour_concentration(self, client, db):
-        """All detections at 10:00 → all probability sits at hour 10, zero elsewhere."""
+        """All detections at 10:00 → all probability sits in the 09-12 block, zero elsewhere."""
         _seed(db, FOX, THRESHOLD, captured_at=f'{RECENT}T10:00:00')
 
         body = client.get('/api/stats/activity_by_hour?date_from=2020-01-01').json()
 
-        assert abs(body['data'][10]['vulpes vulpes'] - 1.0) < 1e-6
+        block_idx = 3  # 09-12
+        assert abs(body['data'][block_idx]['vulpes vulpes'] - 1.0) < 1e-6
         for i, row in enumerate(body['data']):
-            if i != 10:
+            if i != block_idx:
                 assert row.get('vulpes vulpes', 0) == 0.0
+
+    def test_counts_within_a_block_are_merged(self, client, db):
+        """Detections at 09:00 and 11:00 both fall in the 09-12 block."""
+        half = THRESHOLD // 2
+        _seed(db, FOX, half, captured_at=f'{RECENT}T09:00:00')
+        _seed(db, FOX, half, base=half, captured_at=f'{RECENT}T11:00:00')
+
+        body = client.get('/api/stats/activity_by_hour?date_from=2020-01-01').json()
+
+        block_idx = 3  # 09-12
+        assert abs(body['data'][block_idx]['vulpes vulpes'] - 1.0) < 1e-6
 
     def test_returns_leaf_label_not_taxonomy_path(self, client, db):
         _seed(db, FOX, THRESHOLD)

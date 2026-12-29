@@ -41,8 +41,8 @@ export default function ActivityByHour({ deploymentId = '', dateFrom = '', dateT
           <XAxis
             dataKey="hour"
             tick={{ fontSize: 11, fill: 'currentColor' }}
-            // interval=2 shows every third label: 00:00, 03:00, 06:00, ... 21:00
-            interval={2}
+            // only 8 three-hour blocks — show every label
+            interval={0}
           />
           <YAxis
             tick={{ fontSize: 11, fill: 'currentColor' }}

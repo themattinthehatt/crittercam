@@ -1,6 +1,7 @@
 """Stats API endpoints — summary counts and analytics data."""
 
 from collections import defaultdict
+from datetime import datetime
 
 from fastapi import APIRouter
 
@@ -37,17 +38,34 @@ def summary() -> dict:
     }
 
 
+def _week_to_month(week: str) -> str:
+    """Coarsen a '%Y-%W' week string down to the month containing that week's Monday.
+
+    Weeks don't map cleanly onto months (a week can straddle a month boundary), so
+    each week is simply assigned to the month its Monday falls in.
+
+    Args:
+        week: week string as produced by SQLite's strftime('%Y-%W', ...)
+
+    Returns:
+        month string in 'YYYY-MM' format
+    """
+    year, week_num = week.split('-')
+    monday = datetime.strptime(f'{year}-{week_num}-1', '%Y-%W-%w')
+    return monday.strftime('%Y-%m')
+
+
 @router.get('/api/stats/detections_over_time')
 def detections_over_time(
     deployment_id: int | None = None,
     date_from: str | None = None,
     date_to: str | None = None,
 ) -> dict:
-    """Return weekly detection counts per species for a time window.
+    """Return monthly detection counts per species for a time window.
 
     Only species with at least 50 total detections in the period are included.
-    Weeks with no detections for a given species are filled with zero so that
-    every species has a value for every week in the range.
+    Months with no detections for a given species are filled with zero so that
+    every species has a value for every month in the range.
 
     Args:
         deployment_id: restrict to detections from media in this deployment
@@ -56,9 +74,9 @@ def detections_over_time(
 
     Returns:
         dict with:
-          - 'weeks': sorted list of week strings (YYYY-WW)
+          - 'months': sorted list of month strings (YYYY-MM)
           - 'species': list of species names included in the data
-          - 'data': list of dicts, one per week, with species counts as keys
+          - 'data': list of dicts, one per month, with species counts as keys
     """
     conn = get_conn()
 
@@ -87,7 +105,8 @@ def detections_over_time(
 
     where = ' AND '.join(conditions)
 
-    # aggregate detection counts by raw label and ISO week.
+    # aggregate detection counts by raw label and ISO week — the query itself stays
+    # at week granularity; weeks are coarsened down to months below in python.
     # strftime('%Y-%W', ...) produces strings like '2025-03' that sort correctly.
     rows = conn.execute(
         f'''
@@ -103,37 +122,55 @@ def detections_over_time(
 
     conn.close()
 
-    # pivot raw rows into {leaf_label: {week: count}}.
+    # pivot raw rows into {leaf_label: {month: count}}.
     # labels are stored as taxonomy paths; extract only the leaf segment.
     # multiple raw labels can share the same leaf (rare but possible), so we
     # accumulate counts rather than overwriting.
     by_species: dict = defaultdict(lambda: defaultdict(int))
     for row in rows:
         leaf = row['label'].split(';')[-1].lower()
-        by_species[leaf][row['week']] += row['count']
+        month = _week_to_month(row['week'])
+        by_species[leaf][month] += row['count']
 
     # filter to species with at least 100 total detections in the period
     qualifying = {
-        species: weeks
-        for species, weeks in by_species.items()
-        if sum(weeks.values()) >= 50
+        species: months
+        for species, months in by_species.items()
+        if sum(months.values()) >= 50
     }
 
-    all_weeks = sorted({week for weeks in qualifying.values() for week in weeks})
+    all_months = sorted({month for months in qualifying.values() for month in months})
     species_list = sorted(qualifying.keys())
 
-    # build wide-format rows: one dict per week with a key per species.
-    # recharts expects this shape: [{week: '2025-03', 'red fox': 2, ...}, ...]
+    # build wide-format rows: one dict per month with a key per species.
+    # recharts expects this shape: [{month: '2025-03', 'red fox': 2, ...}, ...]
     data = [
-        {'week': week, **{s: qualifying[s].get(week, 0) for s in species_list}}
-        for week in all_weeks
+        {'month': month, **{s: qualifying[s].get(month, 0) for s in species_list}}
+        for month in all_months
     ]
 
     return {
-        'weeks': all_weeks,
+        'months': all_months,
         'species': species_list,
         'data': data,
     }
+
+
+def _block_label(block_start: int) -> str:
+    """Format a 3-hour block's start hour as an 'HH-HH' label.
+
+    Hour 0 is shown as '12' (midnight), matching how people normally write out
+    a time range (e.g. '12-03' for the midnight-to-3am block) rather than '00'.
+
+    Args:
+        block_start: hour the block begins at (0, 3, 6, ... 21)
+
+    Returns:
+        label string, e.g. '12-03' or '09-12'
+    """
+    block_end = block_start + 3
+    start_label = '12' if block_start == 0 else f'{block_start:02d}'
+    return f'{start_label}-{block_end:02d}'
 
 
 @router.get('/api/stats/activity_by_hour')
@@ -142,11 +179,11 @@ def activity_by_hour(
     date_from: str | None = None,
     date_to: str | None = None,
 ) -> dict:
-    """Return hourly detection probability per species for a time window.
+    """Return detection probability per species across 3-hour blocks of the day.
 
     Only species with at least 50 total detections in the period are included
-    (same filter as detections_over_time). Each species' values across the 24
-    one-hour bins sum to 1.0, so the chart shows when during the day each
+    (same filter as detections_over_time). Each species' values across the 8
+    three-hour bins sum to 1.0, so the chart shows when during the day each
     species is active relative to its own total.
 
     Args:
@@ -157,7 +194,7 @@ def activity_by_hour(
     Returns:
         dict with:
           - 'species': sorted list of species names
-          - 'data': list of 24 dicts (hours 00:00–23:00), probability per species
+          - 'data': list of 8 dicts (3-hour blocks starting at midnight), probability per species
     """
     conn = get_conn()
 
@@ -186,6 +223,8 @@ def activity_by_hour(
 
     where = ' AND '.join(conditions)
 
+    # the query itself stays at hour granularity; hours are coarsened down to
+    # 3-hour blocks below in python.
     rows = conn.execute(
         f'''
         SELECT d.label, CAST(strftime('%H', i.captured_at) AS INTEGER) AS hour, COUNT(*) AS count
@@ -203,22 +242,23 @@ def activity_by_hour(
     by_species: dict = defaultdict(lambda: defaultdict(int))
     for row in rows:
         leaf = row['label'].split(';')[-1].lower()
-        by_species[leaf][row['hour']] += row['count']
+        block = (row['hour'] // 3) * 3
+        by_species[leaf][block] += row['count']
 
     qualifying = {
-        sp: hours
-        for sp, hours in by_species.items()
-        if sum(hours.values()) >= 50
+        sp: blocks
+        for sp, blocks in by_species.items()
+        if sum(blocks.values()) >= 50
     }
 
     species_list = sorted(qualifying.keys())
-    totals = {sp: sum(hours.values()) for sp, hours in qualifying.items()}
+    totals = {sp: sum(blocks.values()) for sp, blocks in qualifying.items()}
 
     data = []
-    for h in range(24):
-        row = {'hour': f'{h:02d}:00'}
+    for block_start in range(0, 24, 3):
+        row = {'hour': _block_label(block_start)}
         for sp in species_list:
-            count = qualifying[sp].get(h, 0)
+            count = qualifying[sp].get(block_start, 0)
             row[sp] = round(count / totals[sp], 4) if totals[sp] > 0 else 0
         data.append(row)
 
